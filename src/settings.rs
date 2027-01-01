@@ -253,8 +253,8 @@ impl Form {
         let text=self.fields["text-9"];set_window_text(text,"保留这条短语");
         self.reset_fields(RESET_MAIN);
         assert_eq!(read_window_text(text),"保留这条短语");
-        assert_eq!(read_window_text(self.fields["summon_hotkey"]),"\\");
-        assert_eq!(read_window_text(self.fields["summon_capture_hotkey"]),"_");
+        assert_eq!(read_window_text(self.fields["summon_hotkey"]),"`");
+        assert_eq!(read_window_text(self.fields["summon_capture_hotkey"]),"delete");
         let width=self.fields["input_width"];set_window_text(width,"345");
         self.reset_fields(RESET_TEXT);
         assert_eq!(read_window_text(width),"345");
@@ -276,7 +276,7 @@ impl Form {
         SendMessageW(self.fields["text_recognize_module"],CB_SETCURSEL,1,0);
         set_window_text(text,"桌面测试 100%");
         self.save_to(&path).unwrap();assert!(self.saved && self.closed);
-        let (c,p)=config::load(&path).unwrap();assert_eq!(c.input_width,345);assert_eq!(c.summon_hotkey,"\\");assert_eq!(c.summon_capture_hotkey,"_");
+        let (c,p)=config::load(&path).unwrap();assert_eq!(c.input_width,345);assert_eq!(c.summon_hotkey,"`");assert_eq!(c.summon_capture_hotkey,"delete");
         assert_eq!(c.text_recognize_module,"windows_ocr");assert_eq!(p[8].1,"桌面测试 100%");
         std::fs::remove_dir_all(dir).unwrap();
         println!("settings: 63 tips, key recording, two resets, scroll, four previews, save error/retry OK");
@@ -322,7 +322,7 @@ fn hotkeys_must_be_valid_and_distinct(){
 fn capture_hotkey_is_valid_and_distinct(){
     // 方案一新增：手动截图快捷键（默认 _）必须有效，且与输入框、对话翻译、战备圆环、单键战备列表键都不冲突。
     let mut c=Config::default();
-    assert_eq!(input::hotkey(&c.summon_capture_hotkey),Some((MOD_SHIFT,VK_OEM_MINUS)));
+    assert_eq!(input::hotkey(&c.summon_capture_hotkey),Some((0,VK_DELETE)));
     assert!(validate_hotkeys(&c).is_ok());
     c.summon_capture_hotkey="shift + f10".into();
     assert!(validate_hotkeys(&c).is_ok());

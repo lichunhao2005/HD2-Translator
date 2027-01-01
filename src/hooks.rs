@@ -4,7 +4,7 @@ use windows_sys::Win32::{Foundation::*,UI::{Input::KeyboardAndMouse::*,WindowsAn
 
 pub const BENCH_KEY:usize=0x4844424d;
 const RING_SLOT:usize=2;
-// 方案一新增：第 4 个键盘热键槽位，手动截图键（默认 Shift + -，即 _）。
+// 第 4 个键盘热键槽位，手动截图键（默认 Del）。
 const CAPTURE_SLOT:usize=3;
 #[derive(Default,Clone,Copy)]
 // 方案一修复：held_mod 是“按住模式下程序自己会按住的战备键”对应的修饰位（默认 Ctrl）。
@@ -99,7 +99,7 @@ impl Drop for Hooks {fn drop(&mut self){unsafe{UnhookWindowsHookEx(self.0);Unhoo
 fn ring_hotkey_is_keyboard_only(){
     // 只验证分派逻辑，不注册真实钩子、不注入按键。
     let base=Bindings{open:(MOD_CONTROL,VK_OEM_2),translate:(MOD_CONTROL,VK_OEM_5),ring:(0,VK_OEM_5),..Default::default()};
-    assert_eq!(hotkey_id((0,VK_OEM_5),&base,false),Some(RING_SLOT));           // 默认反斜杠单键
+    assert_eq!(hotkey_id((0,VK_OEM_5),&base,false),Some(RING_SLOT));           // 自定义反斜杠单键
     assert_eq!(hotkey_id((MOD_CONTROL,VK_OEM_5),&base,false),Some(1));          // ctrl + \ 仍是对话翻译
     assert_eq!(hotkey_id((MOD_CONTROL,VK_OEM_2),&base,false),Some(0));          // ctrl + / 仍是输入框
     assert_eq!(hotkey_id((0,VK_OEM_5),&base,true),None);                        // 本程序前台时不触发
@@ -115,15 +115,15 @@ fn capture_hotkey_is_keyboard_only(){
     let defaults=Config::default();
     let base=Bindings{open:hotkey(&defaults.input_hotkey).unwrap(),translate:hotkey(&defaults.dialogue_translate_hotkey).unwrap(),
         ring:hotkey(&defaults.summon_hotkey).unwrap(),capture:hotkey(&defaults.summon_capture_hotkey).unwrap(),..Default::default()};
-    assert_eq!(base.capture,(MOD_SHIFT,VK_OEM_MINUS));                           // 默认 _ = Shift + -
-    assert_eq!(hotkey_id((MOD_SHIFT,VK_OEM_MINUS),&base,false),Some(CAPTURE_SLOT));
-    assert_eq!(hotkey_id((MOD_SHIFT,VK_OEM_MINUS),&base,true),None);             // 本程序前台时不触发
+    assert_eq!(base.capture,(0,VK_DELETE));
+    assert_eq!(hotkey_id((0,VK_DELETE),&base,false),Some(CAPTURE_SLOT));
+    assert_eq!(hotkey_id((0,VK_DELETE),&base,true),None);                        // 本程序前台时不触发
     assert_eq!(hotkey_id((0,VK_OEM_MINUS),&base,false),None);                    // 单按 - 不触发
-    assert_eq!(hotkey_id((MOD_SHIFT|MOD_CONTROL,VK_OEM_MINUS),&base,false),None);// 多按修饰键不触发
-    assert_eq!(hotkey_id((0,VK_OEM_5),&base,false),Some(RING_SLOT));             // 圆环键仍是圆环
+    assert_eq!(hotkey_id((MOD_SHIFT,VK_DELETE),&base,false),None);               // 多按修饰键不触发
+    assert_eq!(hotkey_id((0,VK_OEM_3),&base,false),Some(RING_SLOT));             // 默认反引号
     let combo=Bindings{capture:(MOD_ALT,VK_F8),..base};
     assert_eq!(hotkey_id((MOD_ALT,VK_F8),&combo,false),Some(CAPTURE_SLOT));      // 录制为组合键后生效
-    assert_eq!(hotkey_id((MOD_SHIFT,VK_OEM_MINUS),&combo,false),None);
+    assert_eq!(hotkey_id((0,VK_DELETE),&combo,false),None);
     assert_eq!(hotkey_id((MOD_ALT,VK_F8),&combo,true),None);
 }
 
@@ -140,7 +140,7 @@ fn capture_hotkey_ignores_program_held_equipment_modifier(){
     assert_eq!(hotkey_id((MOD_CONTROL,VK_OEM_MINUS),&minus,false),Some(CAPTURE_SLOT));           // 录制为 - 时 Ctrl+- 命中
     assert_eq!(hotkey_id((MOD_CONTROL|MOD_SHIFT,VK_OEM_MINUS),&minus,false),None);
     let under=Bindings{capture:(MOD_SHIFT,VK_OEM_MINUS),..base};
-    assert_eq!(hotkey_id((MOD_CONTROL|MOD_SHIFT,VK_OEM_MINUS),&under,false),Some(CAPTURE_SLOT)); // 默认 _ = Shift+-，Ctrl+Shift+- 命中
+    assert_eq!(hotkey_id((MOD_CONTROL|MOD_SHIFT,VK_OEM_MINUS),&under,false),Some(CAPTURE_SLOT)); // 自定义 _ 时 Ctrl+Shift+- 命中
     assert_eq!(hotkey_id((MOD_CONTROL,VK_OEM_MINUS),&under,false),None);                         // 只按 Ctrl+- 不是 _
     let with_ctrl=Bindings{capture:(MOD_CONTROL,VK_DELETE),..base};
     assert_eq!(hotkey_id((MOD_CONTROL,VK_DELETE),&with_ctrl,false),Some(CAPTURE_SLOT));          // 录制为 Ctrl+Del 时直接匹配仍有效

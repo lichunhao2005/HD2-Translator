@@ -45,9 +45,9 @@ pub struct Config {
     pub pounce_hotkey: String,
     pub melee_attack_hotkey: String,
     pub equipment_hotkey: String,
-    /// 战备圆环触发键（键盘热键，默认反斜杠），替代原鼠标 X1 侧键。
+    /// 战备圆环触发键（键盘热键，默认反引号），替代原鼠标 X1 侧键。
     pub summon_hotkey: String,
-    /// 方案一新增：战备圆环手动截图快捷键（默认 Shift + -，即下划线 _）。
+    /// 战备圆环手动截图快捷键（默认 Del）。
     /// 圆环识别期间按下它才截图并更新识别缓存；旧 INI 没有该字段时取默认值。
     pub summon_capture_hotkey: String,
     pub equipment_left: f64,
@@ -103,8 +103,8 @@ impl Default for Config {
             pounce_hotkey: "alt".into(),
             melee_attack_hotkey: "f".into(),
             equipment_hotkey: "ctrl".into(),
-            summon_hotkey: "\\".into(),
-            summon_capture_hotkey: "_".into(),
+            summon_hotkey: "`".into(),
+            summon_capture_hotkey: "delete".into(),
             equipment_left: 2.0,
             equipment_top: 6.0,
             equipment_width: 14.0,
@@ -509,13 +509,12 @@ fn ini_roundtrip(){
 
 #[test]
 fn capture_hotkey_defaults_and_roundtrip(){
-    // 方案一新增：旧 INI 没有 summon_capture_hotkey 时取默认 "_"；保存后写回 INI；空值校验失败。
+    // 旧 INI 缺少截图键时取默认 Del，保留已有的圆环键。
     let dir=std::env::temp_dir().join(format!("hd2-capture-ini-{}",std::process::id()));
     fs::create_dir_all(&dir).unwrap();let path=dir.join("old.ini");
-    fs::write(&path,"[CONFIG]\nsummon_hotkey = `\n").unwrap();
+    fs::write(&path,"[CONFIG]\nsummon_hotkey = \\\n").unwrap();
     let (c,t)=load_with_key(&path,||None).unwrap();
-    assert_eq!(c.summon_capture_hotkey,"_");assert_eq!(c.summon_hotkey,"`");
-    assert_eq!(crate::input::hotkey(&c.summon_capture_hotkey),Some((4,189))); // MOD_SHIFT=4, VK_OEM_MINUS=189
+    assert_eq!(c.summon_capture_hotkey,"delete");assert_eq!(c.summon_hotkey,"\\");
     let mut c2=c.clone();c2.summon_capture_hotkey="f8".into();save(&path,&c2,&t).unwrap();
     let text=fs::read_to_string(&path).unwrap();assert!(text.contains("summon_capture_hotkey = f8"),"{text}");
     let (c3,_)=load_with_key(&path,||None).unwrap();assert_eq!(c3.summon_capture_hotkey,"f8");

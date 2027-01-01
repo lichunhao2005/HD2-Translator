@@ -81,5 +81,5 @@ pub fn composing(edit:HWND)->bool{use windows_sys::Win32::UI::Input::Ime::*;unsa
 
 #[test]
 fn mappings(){assert_eq!(hotkey("="),Some((0,VK_OEM_PLUS)));assert_eq!(hotkey("\\"),Some((0,VK_OEM_5)));assert_eq!(hotkey("ctrl + \\"),Some((MOD_CONTROL,VK_OEM_5)));assert!(hotkey("ctrl").is_none());assert_eq!(hotkey("ctrl + /"),Some((MOD_CONTROL,VK_OEM_2)));assert!(hotkey("a+b").is_none());
-    // 方案一新增：手动截图默认键 _ 解析为 Shift + -。
+    // 自定义快捷键 _ 解析为 Shift + -。
     assert_eq!(hotkey("_"),Some((MOD_SHIFT,VK_OEM_MINUS)));assert_eq!(hotkey("-"),Some((0,VK_OEM_MINUS)));assert_eq!(hotkey("ctrl + -"),Some((MOD_CONTROL,VK_OEM_MINUS)));assert_eq!(hotkey("ctrl + _"),None);}
