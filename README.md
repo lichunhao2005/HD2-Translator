@@ -75,6 +75,15 @@ Cargo.toml, Cargo.lock    依赖清单
 使用说明书.txt            当前版本用户手册（与成品包内一致）
 ```
 
+## 源代码出处
+
+本项目的源代码来源于 B 站视频 **【绝地潜兵2中文输入和对话框翻译 2.1版本】**（原作者 B 站 UID：[346602494](https://space.bilibili.com/346602494)）：
+
+- 视频地址：https://www.bilibili.com/video/BV1orKJzmEBY/
+- 原作者空间：https://space.bilibili.com/346602494
+
+本项目在该版本的基础上继续开发，当前仓库为 Rust 重写后的 1.01 版。
+
 ## 说明与限制
 
 - 仅支持 Windows x64。
