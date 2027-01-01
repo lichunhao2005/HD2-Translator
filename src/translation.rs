@@ -110,13 +110,21 @@ impl Translator {
             }
         }
         if !missing.is_empty() {
-            let translated = match self.request(config, &missing, target, active) {
+            let translated = match self.request(config, &missing, target, &active) {
+                Ok(lines) if lines.len() != missing.len() => {
+                    // 批量回复无法按行对应时逐句补译，避免把译文配给错误的玩家。
+                    let mut recovered = Vec::with_capacity(missing.len());
+                    for text in &missing {
+                        match self.request(config, std::slice::from_ref(text), target, &active) {
+                            Ok(lines) => recovered.extend(lines),
+                            Err(error) => return (texts.to_vec(), Some(error)),
+                        }
+                    }
+                    recovered
+                }
                 Ok(value) => value,
                 Err(error) => return (texts.to_vec(), Some(error)),
             };
-            if translated.len() != missing.len() {
-                return (texts.to_vec(), Some(format!("翻译结果行数不符(应为{}行, 实为{}行)", missing.len(), translated.len())));
-            }
             let mut inner = self.inner.lock().unwrap();
             for ((index, source_text), translated_text) in missing_indexes.into_iter().zip(missing.iter()).zip(translated) {
                 result[index] = translated_text.clone();
@@ -174,7 +182,10 @@ impl Translator {
                     let content = json.get("choices").and_then(|x| x.get(0)).and_then(|x| x.get("message")).and_then(|x| x.get("content")).and_then(Value::as_str).ok_or_else(|| "翻译接口连接失败".to_string())?;
                     let result: Vec<String> = content.lines().map(str::trim).map(remove_number_prefix).filter(|x|!x.is_empty()).collect();
                     eprintln!("翻译耗时: {:.2}秒, 请求{}句", started.elapsed().as_secs_f64(), texts.len());
-                    if result.len() != texts.len() { return Err(format!("翻译结果行数不符(应为{}行, 实为{}行)", texts.len(), result.len())); }
+                    if texts.len() == 1 {
+                        if result.is_empty() { return Err("翻译接口未返回译文".into()); }
+                        return Ok(vec![result.join(" ")]);
+                    }
                     return Ok(result);
                 }
                 Err(error) => {
@@ -242,7 +253,7 @@ fn local_api(){
     let api=Translator::new();
     for s in ["ftp://example.org","xxx","https://bad?query","https://a@b/"]{assert!(Client::open(s).is_err())}
     let worker=std::thread::spawn(move||{
-        for (code,content) in [(200,"第 1 句：跳虫"),(401,""),(402,""),(429,""),(200,"多\n行")] {
+        for (code,content) in [(200,"第 1 句：跳虫"),(401,""),(402,""),(429,""),(200,"合成一行"),(200,"第一\n句"),(200,"第二句")] {
             let (mut conn,_)=socket.accept().unwrap();let mut r=BufReader::new(&mut conn);
             let headers:Vec<_>=r.by_ref().lines().map_while(Result::ok).take_while(|s|!s.is_empty()).collect();
             assert!(headers[0].starts_with("POST /v1/chat/completions "));assert!(headers.iter().any(|h|h.eq_ignore_ascii_case(&expected_header)));
@@ -253,7 +264,12 @@ fn local_api(){
         }
     });
     for _ in 0..2{let (s,e)=api.translate(&c,&["Hunter".into(),String::new()],"en","zh");assert!(e.is_none(),"{e:?}");assert_eq!(s,["跳虫",""])}
-    for code in ["401","402","429","行数不符"]{let (s,e)=api.translate(&c,&["Error".into()],"en","zh");assert_eq!(s,["Error"]);let err=e.unwrap_or_default();assert!(err.contains(code),"期望包含 {code:?}，实际错误: {err:?}")}
+    for code in ["401","402","429"]{let (s,e)=api.translate(&c,&["Error".into()],"en","zh");assert_eq!(s,["Error"]);let err=e.unwrap_or_default();assert!(err.contains(code),"期望包含 {code:?}，实际错误: {err:?}")}
+    for _ in 0..2 {
+        let (s,e)=api.translate(&c,&["First".into(),"Second".into()],"en","zh");
+        assert_eq!(e,None);
+        assert_eq!(s,["第一 句","第二句"]);
+    }
     worker.join().unwrap();
 }
 

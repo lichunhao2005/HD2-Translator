@@ -255,7 +255,7 @@ impl App{
                 eprintln!("capture={captured:?} OCR={inference:?} clean={clean:?} translate={:?}",translate);
                 let mut rows:Vec<_>=notice.into_iter().collect();if let Some(e)=error{rows.push(format!("{e}, 以下为识别原文:"))}
                 if texts.is_empty(){rows.push("无翻译结果".into())}
-                rows.extend(names.iter().zip(v).map(|(n,s)|format!("{n}: {s}")));
+                rows.extend(names.iter().zip(v).map(|(n,s)|if n.is_empty(){s}else{format!("{n}: {s}")}));
                 crate::log::info("对话",&format!("识别流程结束，捕获 {:.2} 秒，OCR {:.2} 秒，清理 {:.2} 秒，翻译 {:.2} 秒，总计 {:.2} 秒，消息数：{}",captured.as_secs_f64(),inference.as_secs_f64(),clean.as_secs_f64(),translate.as_secs_f64(),flow_started.elapsed().as_secs_f64(),texts.len()));
                 Ok((rows.join("\n"),lines.iter().map(|l|l.rect).collect()))
             };

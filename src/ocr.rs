@@ -265,7 +265,7 @@ pub fn clean(lines:&[Line])->(Vec<String>,Vec<String>){
     let mut messages: Vec<(String,String)> = Vec::new();
     let mut continuation = false;
     let mut prefix:Option<(String,Area)>=None;
-    for line in lines {
+    for (index, line) in lines.iter().enumerate() {
         let mut s = line.text.replace('：', ":");
         // 有色名字与白色正文有时被拆为两个框。只拼接同一基线、位于名字右侧的正文。
         if let Some((name,(x,y,w,h)))=prefix.take(){
@@ -286,6 +286,10 @@ pub fn clean(lines:&[Line])->(Vec<String>,Vec<String>){
             continuation = false;
         } else if continuation {
             if let Some((_,text)) = messages.last_mut() { text.push(' '); text.push_str(s); }
+        } else if index == 0 && s.bytes().any(|b| b.is_ascii_alphabetic()) {
+            // 滚动后第一条可见消息可能只剩正文。
+            messages.push((String::new(), s.to_owned()));
+            continuation = true;
         }
     }
     messages.into_iter().filter_map(|(name,text)| {
@@ -310,6 +314,14 @@ fn clean_mixed_speakers_and_short_lines() {
     let (names,texts) = clean(&lines);
     assert_eq!(names,["A","E","F"]);
     assert_eq!(texts,["help","GO now","abc"]);
+}
+
+#[test]
+fn clean_scrolled_chat() {
+    let lines = ["keep", "moving", "Meteor: help"].map(|s| Line{text:s.into(),rect:(0,0,0,0)});
+    let (names, texts) = clean(&lines);
+    assert_eq!(names, ["", "Meteor"]);
+    assert_eq!(texts, ["keep moving", "help"]);
 }
 
 #[test]
