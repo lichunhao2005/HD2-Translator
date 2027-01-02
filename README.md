@@ -2,7 +2,7 @@
 
 在《绝地潜兵 2》里用中文聊天：直接发原文，把自己的消息译成英文，或按键查看队友英文对话的中文译文。
 
-**[下载 Windows x64 成品 · 1.01（ZIP）](https://github.com/Meteor-Q/HD2-Translator/releases/download/v1.01/HD2-Translator-1.01.zip)** · [发布说明](https://github.com/Meteor-Q/HD2-Translator/releases/tag/v1.01) · [使用说明书](使用说明书.txt)
+**[下载 Windows x64 成品 · 1.01（ZIP）](https://github.com/Meteor-Q/HD2-Translator/releases/download/v1.01/HD2-Translator-1.01.zip)** · [发布说明](https://github.com/Meteor-Q/HD2-Translator/releases/tag/v1.01) · [使用说明书](使用说明书.txt) · [操作说明视频](https://www.bilibili.com/video/BV1x86SB7EMj/)
 
 ![游戏聊天区的两条英文消息与上方逐条对应的中文译文](assets/screenshots/chat-translation.webp)
 
@@ -50,7 +50,9 @@
 
 *中央分区显示战备图标的是本工具的圆环；准星旁的弹药计数不属于本项目。*
 
-**可选辅助：** 鼠标 X2 侧键可调节游戏内延时射击，默认开启；游戏内右键准星默认关闭。两项均可在设置中关闭，操作细节见[使用说明书](使用说明书.txt)。
+**肘击核弹（默认开启）：** 这是《绝地潜兵 2》中的一种操作：利用表情动作带来的高加速度，让「最后通牒」发射的弹丸获得更高初速。工具辅助控制动作与开火的时机。按住鼠标 X2 侧键，上下移动可调节延时，右键可切换「肘击／飞扑」；绿线时松开执行，红线时松开取消。
+
+**右键准星（默认关闭）：** 开启后，在游戏内按右键显示准星。它与「肘击核弹」可分别在设置中关闭，详见[使用说明书](使用说明书.txt)。
 
 ## 遇到问题时
 
@@ -93,8 +95,12 @@ target/release/
 
 ## 来源、致谢与许可
 
+本项目的演示与操作说明视频：[哔哩哔哩 · BV1x86SB7EMj](https://www.bilibili.com/video/BV1x86SB7EMj/)。
+
 感谢原作者（B 站 UID：[346602494](https://space.bilibili.com/346602494)）在[《绝地潜兵2中文输入和对话框翻译 2.1版本》](https://www.bilibili.com/video/BV1orKJzmEBY/)中提供源码。本项目在该版本基础上继续开发，当前实现为 Rust 重写版。
 
 对于维护者拥有著作权的部分，任何人都可以自由使用、复制、修改和再发布，包括商业使用，无需另行征得同意。原作、游戏素材及第三方组件（包括 OCR 引擎、模型与字典）的权利归各自权利人所有，不在这项授权范围内。
 
 本项目为个人开发的第三方工具，与 Arrowhead Game Studios、PlayStation 及 Steam 官方无关。使用者应自行了解并遵守游戏相关规则。
+
+<sub>绝地潜兵 挂</sub>
